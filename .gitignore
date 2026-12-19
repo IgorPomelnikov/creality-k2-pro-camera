@@ -1,0 +1,20 @@
+# Binaries and local caches
+go2rtc
+go2rtc.exe
+*.pyc
+__pycache__/
+*.jpg
+*.jpeg
+
+# Secrets and machine-local files
+.env
+.env.*
+*.pem
+id_rsa
+id_ed25519
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>K2 Pro camera</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  video, img { width: 100%; height: 100%; object-fit: contain; background: #000; }
+</style>
+</head>
+<body>
+<video id="v" autoplay muted playsinline></video>
+<script>
+const img = document.createElement("img");
+img.alt = "K2 Pro";
+img.src = "/go2rtc/api/stream.mjpeg?src=k2pro";
+img.onerror = () => {
+  document.body.innerHTML = "";
+  document.body.appendChild(img);
+};
+document.body.appendChild(img);
+</script>
+</body>
+</html>

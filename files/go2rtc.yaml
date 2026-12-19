@@ -1,0 +1,20 @@
+api:
+  listen: ":1984"
+  origin: "*"
+
+rtsp:
+  listen: "127.0.0.1:8554"
+
+webrtc:
+  listen: ":8555"
+  candidates:
+    - PRINTER_IP:8555
+
+ffmpeg:
+  bin: /usr/bin/ffmpeg
+
+log:
+  level: info
+
+streams:
+  k2pro: webrtc:http://127.0.0.1:8000/call/webrtc_local#format=creality
