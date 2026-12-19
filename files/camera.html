@@ -5,20 +5,30 @@
 <title>K2 Pro camera</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  video, img { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 </style>
 </head>
 <body>
 <video id="v" autoplay muted playsinline></video>
 <script>
-const img = document.createElement("img");
-img.alt = "K2 Pro";
-img.src = "/go2rtc/api/stream.mjpeg?src=k2pro";
-img.onerror = () => {
-  document.body.innerHTML = "";
-  document.body.appendChild(img);
+const video = document.getElementById("v");
+const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/go2rtc/api/ws?src=k2pro");
+const pc = new RTCPeerConnection({ sdpSemantics: "unified-plan" });
+pc.addTransceiver("video", { direction: "recvonly" });
+pc.ontrack = (ev) => { video.srcObject = ev.streams[0]; };
+pc.onicecandidate = (ev) => {
+  if (ev.candidate) ws.send(JSON.stringify({ type: "webrtc/candidate", value: ev.candidate.candidate }));
 };
-document.body.appendChild(img);
+ws.onopen = async () => {
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  ws.send(JSON.stringify({ type: "webrtc/offer", value: offer.sdp }));
+};
+ws.onmessage = async (ev) => {
+  const msg = JSON.parse(ev.data);
+  if (msg.type === "webrtc/candidate") await pc.addIceCandidate({ candidate: msg.value, sdpMid: "0" });
+  if (msg.type === "webrtc/answer") await pc.setRemoteDescription({ type: "answer", sdp: msg.value });
+};
 </script>
 </body>
 </html>

@@ -106,13 +106,13 @@ foreach ($cam in $list.result.webcams) {
 $body = @{
     name = "K2 Pro"
     location = "printer"
-    service = "mjpegstreamer-adaptive"
+    service = "webrtc-go2rtc"
     enabled = $true
     icon = "mdiWebcam"
-    target_fps = 10
-    target_fps_idle = 5
-    stream_url = "/webcam/?action=stream"
-    snapshot_url = "/webcam/?action=snapshot"
+    target_fps = 15
+    target_fps_idle = 15
+    stream_url = "/go2rtc/?src=k2pro"
+    snapshot_url = "/go2rtc/api/frame.jpeg?src=k2pro"
     flip_horizontal = $false
     flip_vertical = $false
     rotation = 0
@@ -121,13 +121,13 @@ $body = @{
 
 Invoke-RestMethod -Method Post -Uri "$base/item" -ContentType "application/json" -Body $body -TimeoutSec 10 | Out-Null
 
-$snap = Invoke-WebRequest -Uri "http://${Printer}:4408/webcam/?action=snapshot" -UseBasicParsing -TimeoutSec 20
-if ($snap.StatusCode -ne 200 -or $snap.RawContentLength -lt 100) {
-    throw "Snapshot check failed"
+$streams = Invoke-WebRequest -Uri "http://${Printer}:4408/go2rtc/api/streams" -UseBasicParsing -TimeoutSec 10
+if ($streams.StatusCode -ne 200 -or $streams.Content -notmatch "k2pro") {
+    throw "go2rtc stream check failed"
 }
 
 Write-Host ""
 Write-Host "Done."
 Write-Host "Fluidd:  http://${Printer}:4408/"
-Write-Host "Stream:  http://${Printer}:4408/webcam/?action=stream"
+Write-Host "Video:   http://${Printer}:4408/go2rtc/stream.html?src=k2pro&mode=webrtc"
 Write-Host "OrcaSlicer Device UI: http://${Printer}:4408"

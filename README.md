@@ -1,5 +1,7 @@
 # Камера Creality K2 Pro для Fluidd и OrcaSlicer
 
+English version: [README.en.md](README.en.md)
+
 Этот репозиторий поднимает штатную камеру K2 Pro во Fluidd и на вкладке принтера в OrcaSlicer.
 
 Проверено на:
@@ -27,10 +29,9 @@ Fluidd и OrcaSlicer ждут MJPEG или снимок JPEG. Штатный ngi
 ```
 камера K2 Pro
     -> webrtc_local :8000
-    -> go2rtc :1984
-    -> MJPEG-мост 127.0.0.1:8080
-    -> nginx /webcam/ на :4408
-    -> Fluidd и OrcaSlicer
+    -> go2rtc :1984 и :8555
+    -> nginx /go2rtc/ на :4408
+    -> Fluidd и OrcaSlicer, режим WebRTC
 ```
 
 На принтер ставится:
@@ -45,9 +46,11 @@ Fluidd и OrcaSlicer ждут MJPEG или снимок JPEG. Штатный ngi
 В Moonraker остаётся одна камера:
 
 - имя: `K2 Pro`
-- тип: `MJPEG Adaptive`
-- поток: `/webcam/?action=stream`
-- снимок: `/webcam/?action=snapshot`
+- тип: `WebRTC (go2rtc)`
+- поток: `/go2rtc/?src=k2pro`
+- снимок: `/go2rtc/api/frame.jpeg?src=k2pro`
+
+Живое видео идёт как H.264 без перекодирования в JPEG. Снимок по-прежнему собирается отдельно и занимает несколько секунд. MJPEG-мост на `127.0.0.1:8080` оставлен только для запасного `/webcam/`.
 
 Штатный WebRTC Creality Print не трогается.
 
@@ -172,9 +175,9 @@ ssh k2pro
 
 Проверка:
 
-- Fluidd: [http://192.168.1.9:4408/](http://192.168.1.9:4408/) — на дашборде панель **Cameras**
-- снимок: [http://192.168.1.9:4408/webcam/?action=snapshot](http://192.168.1.9:4408/webcam/?action=snapshot)
-- поток: [http://192.168.1.9:4408/webcam/?action=stream](http://192.168.1.9:4408/webcam/?action=stream)
+- Fluidd: [http://192.168.1.9:4408/](http://192.168.1.9:4408/) — на дашборде панель **Cameras** с живым видео
+- проверка потока: [http://192.168.1.9:1984/stream.html?src=k2pro&mode=webrtc](http://192.168.1.9:1984/stream.html?src=k2pro&mode=webrtc)
+- снимок: [http://192.168.1.9:4408/go2rtc/api/frame.jpeg?src=k2pro](http://192.168.1.9:4408/go2rtc/api/frame.jpeg?src=k2pro)
 
 В OrcaSlicer откройте вкладку принтера. Device UI должен быть `http://192.168.1.9:4408`. Если картинки нет, обновите вкладку.
 
@@ -224,9 +227,10 @@ rm -f /usr/share/moonraker/components/webcam.pyc
 
 ## Состав репозитория
 
+- `README.en.md` — английская версия этой инструкции
 - `install.ps1` — установка с Windows
 - `files/go2rtc.yaml` — конфиг реле WebRTC
-- `files/mjpeg_bridge.py` — MJPEG для Fluidd
+- `files/mjpeg_bridge.py` — запасные JPEG-снимки на `/webcam/`
 - `files/go2rtc.init` — служба OpenWrt
 - `files/webcam.py` — патч Moonraker
 - `files/nginx.conf` — прокси Fluidd
